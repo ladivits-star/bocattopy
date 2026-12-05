@@ -3,7 +3,7 @@ import { menu, type Plato } from '@/data/menu';
 import Pedir from '@/components/Pedir';
 import Nanduti from '@/components/Nanduti';
 import { Copo } from '@/components/Adornos';
-import { usarCarrito } from '@/data/carrito';
+import { UsarCarrito } from '@/data/carrito';
 
 const gs = (v: number) => `₲ ${v.toLocaleString('es-PY')}`;
 
@@ -32,7 +32,7 @@ function Tarjeta({ plato }: { plato: Plato }) {
   const [familiar, setFamiliar] = useState(false);
   const [borde, setBorde] = useState(false);
   const [agregado, setAgregado] = useState(false);
-  const { agregar } = usarCarrito();
+  const { agregar } = UsarCarrito();
   const p = plato.pizza;
   const precio = p ? (familiar ? (borde ? p.familiarBorde : p.familiar) : borde ? p.grandeBorde : p.grande) : plato.precio;
   const variante = p ? `${familiar ? 'Familiar (12 porc.)' : 'Grande (8 porc.)'}${borde ? ', borde relleno' : ''}` : undefined;

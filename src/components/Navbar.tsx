@@ -1,10 +1,10 @@
 import Pedir from '@/components/Pedir';
 import { Gorro } from '@/components/Adornos';
-import { SALUDO } from '@/data/whatsapp';
+import { UsarCarrito } from '@/data/carrito';
 import { NAVIDAD } from '@/data/temporada';
 
 const tam = 'h-[22px] w-[22px]';
-const enlace = 'rounded-full p-2 min-[400px]:p-2.5 hover:bg-marfil/10 hover:text-oro-claro';
+const enlace = 'rounded-full p-2 hover:bg-marfil/10 hover:text-oro-claro';
 
 const redes = [
   {
@@ -39,14 +39,16 @@ const redes = [
 ];
 
 export default function Navbar() {
+  const { cantidad, abrir } = UsarCarrito();
+
   return (
     <header className="sticky top-0 z-40 border-b border-oro/50 bg-vino-oscuro text-marfil">
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-        <a href="#top" className="relative shrink-0 font-script text-3xl text-oro-claro">
+      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-1 px-2 min-[400px]:gap-3 min-[400px]:px-4">
+        <a href="#top" className="relative shrink-0 font-script text-2xl text-oro-claro min-[400px]:text-3xl">
           Bocattopy
           {NAVIDAD && <Gorro className="absolute -right-7 -top-4 w-8 rotate-12" />}
         </a>
-        <div className="flex items-center gap-0.5 min-[400px]:gap-1 sm:gap-2">
+        <div className="flex items-center gap-0 min-[400px]:gap-1 sm:gap-2">
           <a href="#menu" aria-label="Ver el menú" title="Menú" className={enlace}>
             <svg viewBox="0 0 24 24" className={tam} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 7c-2-1.6-4.7-2.2-8-2.2v13.4c3.3 0 6 .6 8 2.2 2-1.6 4.7-2.2 8-2.2V4.8c-3.3 0-6 .6-8 2.2z" />
@@ -64,13 +66,22 @@ export default function Navbar() {
               {r.svg}
             </a>
           ))}
-          <Pedir mensaje={SALUDO} className="ml-1 flex shrink-0 items-center gap-2 rounded-full bg-oro px-3 py-2 font-bold text-carbon hover:bg-oro-claro min-[400px]:px-4 sm:px-5">
+          <Pedir
+            mensaje={cantidad > 0 ? '' : SALUDO}
+            usarCarrito={cantidad > 0}
+            alAbrirCarrito={abrir}
+            className="ml-0.5 flex shrink-0 items-center gap-2 rounded-full bg-oro px-2.5 py-2 font-bold text-carbon hover:bg-oro-claro min-[400px]:px-4 sm:px-5"
+          >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L20.5 8H6" />
               <circle cx="9.5" cy="20" r="1.4" />
               <circle cx="17.5" cy="20" r="1.4" />
             </svg>
-            <span className="hidden min-[400px]:inline">Pedir</span>
+            {cantidad > 0 ? (
+              <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-carbon px-1.5 text-sm text-marfil">{cantidad}</span>
+            ) : (
+              <span className="hidden min-[400px]:inline">Pedir</span>
+            )}
           </Pedir>
         </div>
       </nav>

@@ -1,29 +1,44 @@
-import { useState } from 'react';
-import { usarCarrito } from '@/data/carrito';
-import { activas } from '@/data/sucursales';
-import { urlWhatsApp } from '@/data/whatsapp';
-import { NAVIDAD } from '@/data/temporada';
-import { Gorro } from '@/components/Adornos';
+import { useEffect } from 'react';
+import { UsarCarrito } from '@/data/carrito';
 
 const gs = (v: number) => `₲ ${v.toLocaleString('es-PY')}`;
 
+function armarMensaje(items: { nombre: string; variante?: string; cantidad: number; precio: number | null }[], total: number | null) {
+  const lineas = items
+    .map((i) => {
+      const precio = i.precio != null ? gs(i.precio * i.cantidad) : 'consultar precio';
+      return `• ${i.cantidad}x ${i.nombre}${i.variante ? ` — ${i.variante}` : ''} — ${precio}`;
+    })
+    .join('\n');
+  const resumen = total != null ? `\nTotal: ${gs(total)}` : '\nTotal: a confirmar';
+  return `¡Hola Bocattopy! Quiero hacer este pedido:\n\n${lineas}${resumen}`;
+}
+
 export default function Carrito() {
-  const { items, cambiar, quitar, vaciar, cantidad, total } = usarCarrito();
-  const [abierto, setAbierto] = useState(false);
+  const { items, cambiar, quitar, vaciar, cantidad, total, abierto, abrir, cerrar } = UsarCarrito();
+
+  useEffect(() => {
+    if (!abierto) return;
+    const conEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') cerrar();
+    };
+    document.addEventListener('keydown', conEscape);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', conEscape);
+      document.body.style.overflow = '';
+    };
+  }, [abierto, cerrar]);
 
   if (cantidad === 0) return null;
 
-  const lineas = items
-    .map((i) => `• ${i.cantidad}x ${i.nombre}${i.variante ?? ''} — ${i.precio != null ? gs(i.precio * i.cantidad) : 'consultar precio'}`)
-    .join('\n');
-  const resumen = total != null ? `\nTotal: ${gs(total)}` : '\nTotal: consultar precios';
-  const mensaje = `¡Hola Bocattopy! Quiero hacer este pedido:\n\n${lineas}${resumen}`;
+  const mensaje = armarMensaje(items, total);
 
   return (
     <>
       {!abierto && (
         <button
-          onClick={() => setAbierto(true)}
+          onClick={abrir}
           aria-label={`Abrir tu pedido (${cantidad} productos)`}
           className="fixed bottom-4 left-4 z-40 flex h-14 items-center gap-2 rounded-full bg-vino pl-4 pr-5 font-bold text-marfil shadow-xl transition-transform hover:scale-105 active:scale-95"
         >
@@ -38,9 +53,10 @@ export default function Carrito() {
       )}
 
       {abierto && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm" onClick={() => setAbierto(false)}>
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm" onClick={cerrar}>
           <div
             role="dialog"
+            aria-modal="true"
             aria-label="Tu pedido"
             onClick={(e) => e.stopPropagation()}
             className="absolute inset-x-0 bottom-0 flex max-h-[92vh] flex-col rounded-t-3xl bg-marfil text-carbon shadow-2xl sm:inset-y-0 sm:left-auto sm:right-0 sm:m-4 sm:h-auto sm:w-[26rem] sm:max-h-[88vh] sm:rounded-3xl"
@@ -50,7 +66,7 @@ export default function Carrito() {
                 Tu pedido
                 {NAVIDAD && <Gorro className="w-6 -scale-x-100 rotate-[18deg]" />}
               </h2>
-              <button onClick={() => setAbierto(false)} aria-label="Cerrar carrito" className="rounded-full p-2 hover:bg-marfil/15">
+              <button onClick={cerrar} aria-label="Cerrar carrito" className="rounded-full p-2 hover:bg-marfil/15">
                 <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
                   <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
@@ -85,37 +101,25 @@ export default function Carrito() {
             <footer className="border-t border-carbon/10 bg-white/60 px-4 py-4 sm:rounded-b-3xl">
               <p className="flex items-baseline justify-between font-bold">
                 <span className="text-lg">Total</span>
-                <span className="font-display text-3xl text-vino">{total != null ? gs(total) : <span className="text-xl">Consultá el precio</span>}</span>
+                <span className="font-display text-3xl text-vino">
+                  {total != null ? gs(total) : <span className="text-xl">Total a confirmar</span>}
+                </span>
               </p>
-              {total == null && <p className="mt-1 text-sm text-carbon/65">Hay productos sin precio confirmado: te respondemos el total por WhatsApp.</p>}
+              {total == null && <p className="mt-1 text-sm text-carbon/65">Hay productos sin precio confirmado: te pasamos el total por WhatsApp.</p>}
               <div className="mt-4 grid gap-2">
-                {activas.length > 1
-                  ? activas.map((s) => (
-                      <a
-                        key={s.id}
-                        href={urlWhatsApp(s.whatsapp, mensaje)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => { vaciar(); setAbierto(false); }}
-                        className="rounded-full bg-green-600 py-3.5 text-center text-lg font-bold text-white shadow-md transition-colors hover:bg-green-700"
-                      >
-                        Pedir a {s.nombre}
-                      </a>
-                    ))
-                  : activas.map((s) => (
-                      <a
-                        key={s.id}
-                        href={urlWhatsApp(s.whatsapp, mensaje)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => { vaciar(); setAbierto(false); }}
-                        className="rounded-full bg-green-600 py-4 text-center text-lg font-bold text-white shadow-md transition-colors hover:bg-green-700"
-                      >
-                        Pedir por WhatsApp
-                      </a>
-                    ))}
+                {(activas.length > 1 ? activas : [activas[0]]).map((s) => (
+                  <a
+                    key={s.id}
+                    href={urlWhatsApp(s.whatsapp, mensaje)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full bg-green-600 py-3.5 text-center text-lg font-bold text-white shadow-md transition-colors hover:bg-green-700"
+                  >
+                    {activas.length > 1 ? `Pedir a ${s.nombre}` : 'Pedir por WhatsApp'}
+                  </a>
+                ))}
               </div>
-              <button onClick={() => vaciar()} className="mt-3 w-full rounded-full border border-carbon/25 py-2.5 font-semibold hover:bg-carbon/5">
+              <button onClick={vaciar} className="mt-3 w-full rounded-full border border-carbon/25 py-2.5 font-semibold hover:bg-carbon/5">
                 Vaciar pedido
               </button>
             </footer>
