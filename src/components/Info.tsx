@@ -1,11 +1,16 @@
 import Pedir from '@/components/Pedir';
 import { activas } from '@/data/sucursales';
 import { SALUDO } from '@/data/whatsapp';
+import { Copo } from '@/components/Adornos';
 
 export default function Info() {
   return (
     <section id="info" className="noche scroll-mt-16 px-5 py-16 text-center text-marfil">
-      <h2 className="font-display text-4xl">Visitanos</h2>
+      <h2 className="flex items-center justify-center gap-3 font-display text-4xl">
+        <Copo className="h-6 w-6 text-oro" />
+        Visitanos
+        <Copo className="h-6 w-6 text-oro" />
+      </h2>
       <p className="mt-3 text-lg">Todos los días de 18:00 a 23:50. La cocina cierra a las 23:30.</p>
       <div className="mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-6">
         {activas.map((s) => (
