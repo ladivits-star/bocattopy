@@ -1,7 +1,8 @@
 {
   "skills": {
     "audit": false,
-    "design": false
+    "design": false,
+    "caveman": false
   },
   "systemSkills": {
     "browser-testing": true,
